@@ -1,0 +1,34 @@
+const express = require("express");
+const crypto = require("crypto");
+
+const app = express();
+app.use(express.json());
+
+function randomTrialDays(min = 3, max = 14) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+app.get("/", (req, res) => {
+  res.send("Free Trial Generator API is running!");
+});
+
+app.post("/trial/start", (req, res) => {
+  const userId = req.body?.userId || "guest";
+  const days = randomTrialDays(3, 14);
+  const now = new Date();
+  const expiresAt = new Date(now.getTime() + days * 24 * 60 * 60 * 1000);
+
+  res.json({
+    trialId: `tr_${crypto.randomBytes(6).toString("hex")}`,
+    userId,
+    plan: "FREE_TRIAL",
+    days,
+    startedAt: now.toISOString(),
+    expiresAt: expiresAt.toISOString(),
+  });
+});
+
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(`Server running on port ${PORT}`);
+});
